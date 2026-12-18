@@ -27,7 +27,7 @@ select,input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-r
 <div class="box">
 <div class="row"><div><label for="bb">Berat badan (kg)</label><input id="bb" type="number" inputmode="decimal" min="1" max="80" step="0.1" placeholder="mis. 12.5"></div>
 <div><label for="um">Usia (bulan, opsional)</label><input id="um" type="number" inputmode="numeric" min="0" placeholder="mis. 18"></div></div>
-<label for="ob">Obat</label><select id="ob"></select>
+<label for="cari">Cari obat atau merek</label><input id="cari" type="search" placeholder="mis. amoksisilin, sanmol, claneksi" autocomplete="off"><label for="ob">Obat</label><select id="ob"></select>
 <label for="rg">Indikasi / regimen</label><select id="rg"></select>
 </div>
 <div id="out"></div>
@@ -57,10 +57,11 @@ const D={
 "Difenhidramin (inj)":{p:[["Inj 10 mg/mL",10,1]],r:[["Reaksi alergi, IV/IM","d",1,1.25,4,50,0,5,"Usia ≥ 2 tahun."]]}
 };
 const $=id=>document.getElementById(id),f=(x,d=2)=>(+x.toFixed(d)).toString().replace(".",",");
-$("ob").innerHTML=Object.keys(D).map(k=>`<option>${k}</option>`).join("");
-function fillRg(){$("rg").innerHTML=D[$("ob").value].r.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join("");calc()}
+const B={"Parasetamol (oral)":"sanmol tempra panadol","Parasetamol (infus IV)":"sanmol infus","Ibuprofen":"bufect proris","Amoksisilin":"amoxsan","Amoksisilin + klavulanat":"claneksi","Cefadroxil":"cefat","Cefixime":"sporetik","Seftriakson (inj)":"terfacef ceftriaxone","Domperidon":"vomita","Ondansetron":"trovensis","Salbutamol (oral)":"lasal","Metilprednisolon":"medixon","Deksametason":"dexamethasone cortidex","Azitromisin":"azomax","Metronidazol":"flagyl"};
+function fillOb(){const s=$("cari").value.trim().toLowerCase(),k=Object.keys(D).filter(x=>(x+" "+(B[x]||"")).toLowerCase().includes(s));$("ob").innerHTML=k.length?k.map(x=>`<option>${x}</option>`).join(""):'<option value="">Tidak ada yang cocok</option>';fillRg()}
+function fillRg(){if(!D[$("ob").value]){$("rg").innerHTML="";return calc()}$("rg").innerHTML=D[$("ob").value].r.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join("");calc()}
 function calc(){
-const o=D[$("ob").value],r=o.r[$("rg").value],w=parseFloat($("bb").value),um=parseFloat($("um").value),out=$("out");
+const o=D[$("ob").value];if(!o){$("out").innerHTML="";return}const r=o.r[$("rg").value],w=parseFloat($("bb").value),um=parseFloat($("um").value),out=$("out");
 if(!(w>0)){out.innerHTML='<div class="box res" style="color:var(--mut)">Masukkan berat badan untuk melihat dosis.</div>';return}
 const[,t,lo,hi,n,mD,mY,mYk,nt,bw,minAge]=r;let w2=[];
 let dl=t=="d"?lo*w:lo*w/n,dh=t=="d"?hi*w:hi*w/n,capped=false;
@@ -79,5 +80,5 @@ const pk=t=="d"?[lo,hi]:[lo/n,hi/n],pdy=t=="y"?[lo,hi]:[lo*n,hi*n];
 h+=`<div class="note" style="border-top:1px solid var(--ln);padding-top:8px"><b>Dosis standar (acuan):</b><br>${rng(pk[0],pk[1],3)} mg/kg/kali &middot; ${rng(pdy[0],pdy[1],3)} mg/kg/hari &middot; ${n}×/hari<br>Batas maksimum: ${mD?mD+" mg/kali":"tidak ditetapkan per kali"} &middot; ${mY?mY+" mg/hari":""}${mY&&mYk?" &middot; ":""}${mYk?mYk+" mg/kg/hari":""}${!mY&&!mYk?"tidak ditetapkan per hari":""}</div>`;
 if(nt)h+=`<div class="note">${nt}</div>`;
 out.innerHTML=h+"</div>"}
-$("ob").onchange=fillRg;$("rg").onchange=calc;$("bb").oninput=calc;$("um").oninput=calc;fillRg();
+$("ob").onchange=fillRg;$("rg").onchange=calc;$("bb").oninput=calc;$("um").oninput=calc;$("cari").oninput=fillOb;fillOb();
 </script></body></html>
